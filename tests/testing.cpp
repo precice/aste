@@ -4,6 +4,16 @@
 
 BOOST_AUTO_TEST_SUITE(read_write_tests)
 
+BOOST_AUTO_TEST_CASE(find_mesh_with_extension)
+{
+  const auto context = aste::ExecutionContext{};
+  for (const auto &name : {"./reference_scalars", "./reference_scalars.vtk"}) {
+    const auto meshes = aste::BaseName{name}.findAll(context);
+    BOOST_REQUIRE_EQUAL(meshes.size(), 1);
+    BOOST_TEST(meshes.front().filename() == "./reference_scalars.vtk");
+  }
+}
+
 BOOST_AUTO_TEST_CASE(read_test_scalar_w_connectivity)
 {
   readtest(ReadCase{"./reference_scalars", "Scalars", 1, true});

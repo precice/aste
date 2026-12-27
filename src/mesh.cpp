@@ -373,6 +373,13 @@ MeshName BaseName::with(const ExecutionContext &context) const
 std::vector<MeshName> BaseName::findAll(const ExecutionContext &context) const
 {
   if (!context.isParallel()) {
+    // Prefer an explicitly named mesh over prefix-based discovery.
+    const fs::path file{_bname};
+    const auto     extension = file.extension().string();
+    if ((extension == ".vtk" || extension == ".vtu") && fs::is_regular_file(file)) {
+      return {MeshName{_bname.substr(0, _bname.size() - extension.size()), extension, context}};
+    }
+
     // Check single timestep/meshfiles first
     std::vector<std::string> extensions{".vtk", ".vtu"};
     // Case: a single mesh
