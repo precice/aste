@@ -140,6 +140,7 @@ The following subsections explain each part of ASTE in more detail. All ASTE mod
 | `--vector`      | A bool switch to specify vector data (default=`False`)                 |
 
 {% note %}
+In serial mode, both `--mesh fine_mesh.vtk` and `--mesh fine_mesh` can select `fine_mesh.vtk`. Use a prefix for time series and distributed meshes.
 The input mesh filename passed with the `--mesh` option does not need to coincide with the mesh names defined in the preCICE configuration file.
 {% endnote %}
 

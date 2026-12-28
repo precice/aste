@@ -17,7 +17,7 @@ OptionMap getOptions(int argc, char *argv[])
       "data", po::value<std::string>(),
       "Name of Data Array to be Mapped")(
       "mesh", po::value<std::string>(),
-      "Mesh prefix (i.e. mesh name without the format extension such as '.vtk' or '.vtu'). "
+      "Mesh prefix, or a single .vtk or .vtu filename in serial mode. "
       "Example: solution.vtk has the prefix 'solution'. "
       "precice-aste-run will look for timeseries as well as distributed meshes (e.g. from preCICE exports) "
       "automatically and load them if required.")(
