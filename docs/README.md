@@ -217,11 +217,18 @@ While the previous two tools of ASTE handled the meshes for parallel runs, `prec
 | `--function`       | The function which should be evaluated on the mesh (see below for examples).        |
 | `--list-functions` | Prints a list of predefined functions.                                              |
 | `--diff`           | Calculates the difference between `--diffdata` and the given function.              |
+| `--refdata` | The name of a reference data array on the same mesh. Use with `--diff` instead of `--function`. |
 | `--diffdata`       | The name of the data to compute the difference used in `diff` mode. If not given, --data is used. |
 | `--log`            | Logging level (default="INFO")                                                      |
 | `--dir`            | Output directory (optional)                                                         |
 | `--stat`           | Store statistics of the difference calculation in a separate file called `mesh.stats.json` |
 | `--gradient`       | Calculate and store gradient data in addition to the given input function on the mesh.|
+
+To compare two data arrays stored on the same mesh, pass the reference array with `--refdata`. Both arrays must have the same number of components. The following command stores `InterpolatedData - ReferenceData` in `difference`:
+
+```bash
+precice-aste-evaluate --mesh map_nn.vtk --data "difference" --diffdata "InterpolatedData" --refdata "ReferenceData" --diff
+```
 
 The predefined functions are a collection of common interpolation functions, which are usually too cumbersome for the command line:
 

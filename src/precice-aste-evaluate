@@ -56,7 +56,8 @@ class Calculator:
             dest="in_meshname",
             help="The mesh (VTK Unstructured Grid) used as input",
         )
-        parser.add_argument(
+        reference = parser.add_mutually_exclusive_group()
+        reference.add_argument(
             "--function",
             "-f",
             dest="function",
@@ -65,6 +66,13 @@ class Calculator:
                 Syntax is the same as used in the calculator object, coordinates are given as e.g.  'cos(x)+y'.
                 Alternatively, you can use predefined function
                 Default is Eggholder function in 3D (eggholder3d).""",
+        )
+        reference.add_argument(
+            "--refdata",
+            dest="refdata",
+            default=None,
+            help="The name of a reference data array on the same mesh. "
+            "Use with --diff instead of --function to compute --diffdata minus this array.",
         )
         group.add_argument(
             "--list-functions",
@@ -125,6 +133,8 @@ class Calculator:
             help="Store stats of the difference calculation as the separate file inputmesh.stats.json",
         )
         args, _ = parser.parse_known_args()
+        if args.refdata is not None and not args.diff:
+            parser.error("--refdata requires --diff")
         return args
 
     @staticmethod
@@ -258,14 +268,49 @@ class Calculator:
         else:
             data = v2n(vtk_dataset.GetPointData().GetAbstractArray(diffdata))
             # Calculate given function on the mesh
-        calc.SetFunction(inputfunc)
-        calc.SetResultArrayName("function")
-        calc.Update()
-        func = v2n(calc.GetOutput().GetPointData().GetAbstractArray("function"))
+        if args.refdata is not None:
+            refdata = args.refdata
+            point_data = vtk_dataset.GetPointData()
+            if not point_data.HasArray(refdata):
+                raise MissingDataError(
+                    "Given mesh '{}' has no data with given name '{}'".format(
+                        args.in_meshname, refdata
+                    )
+                )
+            for name in (diffdata, refdata):
+                array = point_data.GetAbstractArray(name)
+                if not isinstance(array, vtk.vtkDataArray):
+                    raise ValueError(
+                        "Data array '{}' must contain numeric values.".format(name)
+                    )
+            func = v2n(point_data.GetAbstractArray(refdata))
+            if data.shape != func.shape:
+                raise ValueError(
+                    "Data arrays '{}' and '{}' have different shapes: ".format(
+                        diffdata, refdata
+                    )
+                    + "{} and {}.".format(data.shape, func.shape)
+                )
+            if not np.issubdtype(data.dtype, np.floating) and not np.issubdtype(
+                func.dtype, np.floating
+            ):
+                # Avoid wrapping when subtracting integer data.
+                data = data.astype(np.float64)
+            logger.info(
+                'Evaluated "{}"-"{}" on the mesh "{}".'.format(
+                    diffdata, refdata, args.in_meshname
+                )
+            )
+        else:
+            calc.SetFunction(inputfunc)
+            calc.SetResultArrayName("function")
+            calc.Update()
+            func = v2n(calc.GetOutput().GetPointData().GetAbstractArray("function"))
+            logger.info(
+                f'Evaluated "{diffdata}"-"({inputfunc})" on the mesh "{args.in_meshname}".'
+            )
+
         difference = data - func
-        logger.info(
-            f'Evaluated "{diffdata}"-"({inputfunc})" on the mesh "{args.in_meshname}".'
-        )
 
         Calculator.calculate_stats(vtk_dataset, difference, out_meshname, args.stats)
 
