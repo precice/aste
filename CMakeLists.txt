@@ -117,6 +117,8 @@ enable_testing()
 
 add_test(NAME read_write_test  COMMAND test-precice-aste WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/tests")
 
+add_test(NAME evaluate_difference_test COMMAND "${CMAKE_SOURCE_DIR}/tests/test_evaluate.py")
+
 # Detect and register examples as tests
 
 set(_examples lci_2d lci_3d nn nng_scalar nng_vector mapping_tester mapping_tester_serial mapping_tester_runtime mapping_tester_conv replay_mode)
